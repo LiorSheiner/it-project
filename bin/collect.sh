@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/.."
 
 # Shufersal 290: read the file list of the store and take the newest PriceFull link
-url=$(curl -s -L "https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId=290" | grep -o 'https://pricesprodpublic[^"]*' | sed 's/&amp;/\&/g' | sort | tail -1)
+url=$(curl -fsS -L --connect-timeout 10 --max-time 120 "https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId=290" | grep -o 'https://pricesprodpublic[^"]*' | sed 's/&amp;/\&/g' | sort | tail -1)
 if [ -z "$url" ]; then
     echo "Shufersal: no file found"
 else
@@ -18,13 +18,13 @@ else
         echo "Shufersal: could not convert the time $local_time"
     else
         mkdir -p "raw/$(dirname "$path")"
-        curl -s -L "$url" > "raw/$path.xml.gz"
+        curl -fsS -L --connect-timeout 10 --max-time 120 "$url" > "raw/$path.xml.gz"
         echo "Shufersal: saved raw/$path.xml.gz"
     fi
 fi
 
 # Carrefour 437: read the file list and take the newest PriceFull file of the store
-name=$(curl -s -L "https://prices.carrefour.co.il/" | grep -o 'PriceFull7290055700007-[0-9]*-437-[0-9]*-[0-9]*' | sort | tail -1)
+name=$(curl -fsS -L --connect-timeout 10 --max-time 120 "https://prices.carrefour.co.il/" | grep -o 'PriceFull7290055700007-[0-9]*-437-[0-9]*-[0-9]*' | sort | tail -1)
 if [ -z "$name" ]; then
     echo "Carrefour: no file found"
 else
@@ -37,7 +37,7 @@ else
         echo "Carrefour: could not convert the time $local_time"
     else
         mkdir -p "raw/$(dirname "$path")"
-        curl -s -L "https://prices.carrefour.co.il/$day/$name.gz" > "raw/$path.xml.gz"
+        curl -fsS -L --connect-timeout 10 --max-time 120 "https://prices.carrefour.co.il/$day/$name.gz" > "raw/$path.xml.gz"
         echo "Carrefour: saved raw/$path.xml.gz"
     fi
 fi
@@ -46,5 +46,5 @@ fi
 start=$(date -u -d "-7 days" +%F)
 path=$(date -u +%F/%H%M)
 mkdir -p "raw/$(date -u +%F)"
-curl -s -L "https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/RER_USD_ILS+RER_EUR_ILS?format=csv&startperiod=$start" > "raw/$path.csv"
+curl -fsS -L --connect-timeout 10 --max-time 120 "https://edge.boi.gov.il/FusionEdgeServer/sdmx/v2/data/dataflow/BOI.STATISTICS/EXR/1.0/RER_USD_ILS+RER_EUR_ILS?format=csv&startperiod=$start" > "raw/$path.csv"
 echo "Bank of Israel: saved raw/$path.csv"
